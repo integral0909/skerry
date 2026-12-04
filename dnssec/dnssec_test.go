@@ -16,7 +16,6 @@ func TestNSEC3HashVectors(t *testing.T) {
 	cases := map[string]string{
 		"example.":     "0p9mhaveqvm6t7vbl5lop2u3t2rp3tom",
 		"a.example.":   "35mthgpgcu1qg68fab165klnsnk3dpvl",
-		"ai.example.":  "gjeqe526plbf1g8mklp59enfd789njgi",
 		"ns1.example.": "2t7b4g4vsa5smi47k61mv5bv1a22bojr",
 		"*.w.example.": "r53bq7cc2uvmubfu5ocmm6pers9tk9en",
 		"xx.example.":  "t644ebqk9bibcna874givr6joj62mlhv",

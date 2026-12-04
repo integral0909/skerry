@@ -177,7 +177,7 @@ $ skerry query @127.0.0.1:5300 www.dnssec-failed.org A
   `brokendnssec.net`), which came back bogus. These checks are not part of
   the test suite, which never uses the network.
 
-The suite has 90 test functions (123 cases with subtests) plus 2 fuzz
+The suite has 92 test functions (125 cases with subtests) plus 2 fuzz
 targets and 8 benchmarks. Run it with `go test -race ./...`.
 
 ## Performance
