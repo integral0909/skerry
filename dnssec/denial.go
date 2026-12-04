@@ -326,3 +326,33 @@ func (d *Denial) String() string {
 	}
 	return b.String()
 }
+
+// ProveInsecureDelegation checks that name is a delegation point without
+// a DS record: the matching NSEC or NSEC3 has the NS bit and neither SOA
+// nor DS, or an NSEC3 opt-out span covers the name.
+func (d *Denial) ProveInsecureDelegation(name string) error {
+	name = dns.Lower(name)
+	isCut := func(ts []dns.Type) bool {
+		return dns.HasType(ts, dns.TypeNS) && !dns.HasType(ts, dns.TypeSOA) && !dns.HasType(ts, dns.TypeDS)
+	}
+	if len(d.NSEC) > 0 {
+		if n := d.nsecMatch(name); n != nil && isCut(n.Types) {
+			return nil
+		}
+		return ErrNoProof
+	}
+	list, err := d.nsec3List()
+	if err != nil {
+		return err
+	}
+	if m := nsec3Match(list, name); m != nil {
+		if isCut(m.Types) {
+			return nil
+		}
+		return ErrNoProof
+	}
+	if _, cover := nsec3ClosestEncloser(list, name, d.Zone); cover != nil && cover.Flags&dns.NSEC3FlagOptOut != 0 {
+		return nil
+	}
+	return ErrNoProof
+}
