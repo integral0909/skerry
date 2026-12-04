@@ -35,13 +35,20 @@ func (p *packer) name(n string, compress, lower bool) error {
 		p.buf = append(p.buf, 0)
 		return nil
 	}
+	if strings.IndexByte(n, '\\') < 0 {
+		return p.plainName(n, compress, lower)
+	}
 	labels, starts, err := splitWithStarts(n)
 	if err != nil {
 		return err
 	}
+	var lowered string
+	if p.comp != nil {
+		lowered = strings.ToLower(n)
+	}
 	for i, l := range labels {
 		if compress && p.comp != nil {
-			key := strings.ToLower(n[starts[i]:])
+			key := lowered[starts[i]:]
 			if off, ok := p.comp[key]; ok {
 				p.u16(0xC000 | uint16(off))
 				return nil
@@ -52,7 +59,7 @@ func (p *packer) name(n string, compress, lower bool) error {
 		} else if p.comp != nil && len(p.buf) < 0x3FFF {
 			// Record targets even for uncompressed names so later names
 			// can point at them.
-			key := strings.ToLower(n[starts[i]:])
+			key := lowered[starts[i]:]
 			if _, ok := p.comp[key]; !ok {
 				p.comp[key] = len(p.buf)
 			}
@@ -71,6 +78,63 @@ func (p *packer) name(n string, compress, lower bool) error {
 		}
 	}
 	p.buf = append(p.buf, 0)
+	return nil
+}
+
+// plainName is the fast path of name for names without escapes.
+func (p *packer) plainName(n string, compress, lower bool) error {
+	if len(n) > 253 && WireLength(n) == 0 {
+		return ErrNameTooLong
+	}
+	var lowered string
+	if p.comp != nil {
+		lowered = strings.ToLower(n)
+	}
+	mark := len(p.buf)
+	for start := 0; start < len(n); {
+		end := strings.IndexByte(n[start:], '.')
+		if end < 0 {
+			end = len(n)
+		} else {
+			end += start
+		}
+		l := end - start
+		if l == 0 {
+			p.buf = p.buf[:mark]
+			return ErrEmptyLabel
+		}
+		if l > 63 {
+			p.buf = p.buf[:mark]
+			return ErrLabelTooLong
+		}
+		if p.comp != nil {
+			key := lowered[start:]
+			if off, ok := p.comp[key]; ok && compress {
+				p.u16(0xC000 | uint16(off))
+				return nil
+			} else if !ok && len(p.buf) < 0x3FFF {
+				p.comp[key] = len(p.buf)
+			}
+		}
+		p.buf = append(p.buf, byte(l))
+		if lower {
+			for k := start; k < end; k++ {
+				c := n[k]
+				if c >= 'A' && c <= 'Z' {
+					c += 'a' - 'A'
+				}
+				p.buf = append(p.buf, c)
+			}
+		} else {
+			p.buf = append(p.buf, n[start:end]...)
+		}
+		start = end + 1
+	}
+	p.buf = append(p.buf, 0)
+	if len(p.buf)-mark > 255 {
+		p.buf = p.buf[:mark]
+		return ErrNameTooLong
+	}
 	return nil
 }
 

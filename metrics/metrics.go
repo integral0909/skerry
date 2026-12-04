@@ -91,6 +91,8 @@ func (r *Registry) GaugeFunc(name, help string, fn func() int64) {
 	f.mu.Unlock()
 }
 
+var labelEscaper = strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`)
+
 func labelString(names, values []string) string {
 	if len(names) == 0 {
 		return ""
@@ -101,7 +103,9 @@ func labelString(names, values []string) string {
 		if i < len(values) {
 			v = values[i]
 		}
-		v = strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`).Replace(v)
+		if strings.ContainsAny(v, "\\\"\n") {
+			v = labelEscaper.Replace(v)
+		}
 		parts[i] = n + `="` + v + `"`
 	}
 	return "{" + strings.Join(parts, ",") + "}"

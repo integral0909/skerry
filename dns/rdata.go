@@ -136,7 +136,7 @@ func (r *AAAA) parse(s *rdScanner) error {
 		return err
 	}
 	a, err := netip.ParseAddr(w)
-	if err != nil || !a.Is6() || a.Is4In6() && strings.Count(w, ":") == 0 {
+	if err != nil || !a.Is6() || a.Zone() != "" {
 		return fmt.Errorf("bad IPv6 address %q", w)
 	}
 	r.Addr = a

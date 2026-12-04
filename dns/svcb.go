@@ -253,7 +253,7 @@ func svcValueParse(k uint16, val string, hasVal bool) ([]byte, error) {
 		var out []byte
 		for _, f := range strings.Split(val, ",") {
 			a, err := netip.ParseAddr(f)
-			if err != nil || (k == SVCKeyIPv4Hint) != a.Is4() {
+			if err != nil || (k == SVCKeyIPv4Hint) != a.Is4() || a.Zone() != "" {
 				return nil, fmt.Errorf("bad address hint %q", f)
 			}
 			out = append(out, a.AsSlice()...)
