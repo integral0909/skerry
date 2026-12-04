@@ -1,0 +1,17 @@
+example.	3600	IN	SOA	ns1.example. hostmaster.example. 2026120401 7200 3600 1209600 300
+example.	3600	IN	NS	ns1.example.
+example.	3600	IN	NS	ns2.example.net.
+example.	3600	IN	MX	10 mail.example.
+example.	300	IN	TXT	"v=spf1 mx -all"
+ns1.example.	3600	IN	A	192.0.2.53
+ns1.example.	3600	IN	AAAA	2001:db8::53
+mail.example.	60	IN	A	192.0.2.25
+www.example.	3600	IN	CNAME	example.
+*.wild.example.	3600	IN	TXT	"wildcard" "two strings"
+sp\032ace.example.	3600	IN	TXT	"escaped \"quote\" and \\backslash" "unquoted;semi"
+\@at.example.	3600	IN	A	192.0.2.1
+_443._tcp.example.	3600	IN	TLSA	\# 5 0301010203
+sub.example.	3600	IN	NS	ns.sub.example.
+ns.sub.example.	3600	IN	A	192.0.2.200
+deep.ns.sub.example.	120	IN	A	192.0.2.201
+after.example.	120	IN	A	192.0.2.99

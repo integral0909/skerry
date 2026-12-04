@@ -1,0 +1,6 @@
+/skerry
+/skerry.exe
+*.test
+*.out
+*.prof
+/dist/

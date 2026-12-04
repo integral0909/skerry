@@ -1,0 +1,23 @@
+; Example zone used by the golden parser tests.
+$ORIGIN example.
+$TTL 1h
+@       IN  SOA ns1 hostmaster (
+                2026120401 ; serial
+                2h         ; refresh
+                1h         ; retry
+                2w         ; expire
+                5m )       ; negative TTL
+        IN  NS  ns1
+        IN  NS  ns2.example.net.
+        IN  MX  10 mail
+        300 IN TXT "v=spf1 mx -all"
+ns1         A       192.0.2.53
+            AAAA    2001:db8::53
+mail    IN 60 A     192.0.2.25
+www         CNAME   @
+*.wild      TXT     "wildcard" "two strings"
+sp\032ace   TXT     "escaped \"quote\" and \\backslash" unquoted\;semi
+\@at        A       192.0.2.1
+_443._tcp   TYPE52  \# 5 0301010203
+$INCLUDE sub.inc sub
+after       A       192.0.2.99
