@@ -205,3 +205,10 @@ allow-transfer 127.0.0.1
 		t.Fatalf("query log: %q", stdout.String())
 	}
 }
+
+func TestExampleZone(t *testing.T) {
+	out, errOut, code := runCmd(t, "check-zone", "example.test.", filepath.Join("..", "..", "examples", "example.test.zone"))
+	if code != 0 || !strings.Contains(out, "loaded serial 2026120401") {
+		t.Fatalf("%q %q", out, errOut)
+	}
+}

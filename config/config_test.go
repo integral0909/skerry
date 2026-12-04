@@ -80,3 +80,13 @@ func TestDefaultsAndErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestExampleConfig(t *testing.T) {
+	c, err := Load(filepath.Join("..", "examples", "skerry.conf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Zones) != 1 || c.Zones[0].Origin != "example.test." || !c.Recursion {
+		t.Fatalf("got %+v", c)
+	}
+}

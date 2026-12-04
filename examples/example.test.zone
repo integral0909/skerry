@@ -1,0 +1,13 @@
+; A small zone for trying skerry locally.
+$ORIGIN example.test.
+$TTL 300
+@        SOA   ns1 hostmaster ( 2026120401 3600 600 1209600 300 )
+@        NS    ns1
+@        MX    10 mail
+ns1      A     127.0.0.1
+mail     A     192.0.2.25
+www      A     192.0.2.80
+www      AAAA  2001:db8::80
+alias    CNAME www
+*.wild   TXT   "matched by a wildcard"
+_https._tcp SRV 0 1 443 www
